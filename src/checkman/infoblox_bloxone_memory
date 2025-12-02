@@ -1,0 +1,21 @@
+title: Infoblox: Memory
+agents: infoblox_bloxone
+catalog: cloud/infoblox
+license: GPLv2
+distribution: mkp
+description:
+ This check monitors the total Memory usage of an Infoblox Appliance
+
+ The service goes {WARN} or {CRIT}
+
+ - in case of reaching a high Memory usage.
+
+
+ Otherwise the service is {OK}.
+
+
+discovery:
+ One service is created
+
+item:
+ Memory

@@ -1,0 +1,20 @@
+{
+    'author': u'Kleinrotti',
+    'description': u'A plugin to get Infoblox (Bloxone) appliance information via WebAPI',
+    'download_url': 'https://github.com/Kleinrotti/checkmk_infoblox_bloxone',
+    'files': {'cmk_plugins': ['infoblox_bloxone/agent_based/infoblox_bloxone_cpu.py',
+                              'infoblox_bloxone/agent_based/infoblox_bloxone_memory.py',
+                              'infoblox_bloxone/agent_based/infoblox_bloxone_service.py',
+                              'infoblox_bloxone/checkman/infoblox_bloxone_cpu',
+                              'infoblox_bloxone/checkman/infoblox_bloxone_memory',
+                              'infoblox_bloxone/checkman/infoblox_bloxone_service',
+                              'infoblox_bloxone/libexec/agent_infoblox_bloxone',
+                              'infoblox_bloxone/rulesets/infoblox_bloxone_agent.py',
+                              'infoblox_bloxone/server_side_calls/check_infoblox_bloxone.py'
+                              ]},
+    'name': 'infoblox_bloxone',
+    'title': u'Infoblox (BloxOne) via WebAPI',
+    'version': '0.0.0',
+    'version.min_required': '2.3.0p1',
+    'version.packaged': '2.3.0p16'
+}

@@ -1,0 +1,112 @@
+#!/usr/bin/env python3
+# -*- encoding: utf-8; py-indent-offset: 4 -*-
+
+# (c) 2025 Kleinrotti
+
+# This is free software;  you can redistribute it and/or modify it
+# under the  terms of the  GNU General Public License  as published by
+# the Free Software Foundation in version 2.  check_mk is  distributed
+# in the hope that it will be useful, but WITHOUT ANY WARRANTY;  with-
+# out even the implied warranty of  MERCHANTABILITY  or  FITNESS FOR A
+# PARTICULAR PURPOSE. See the  GNU General Public License for more de-
+# ails.  You should have  received  a copy of the  GNU  General Public
+# License along with GNU Make; see the file  COPYING.  If  not,  write
+# to the Free Software Foundation, Inc., 51 Franklin St,  Fifth Floor,
+# Boston, MA 02110-1301 USA.
+
+import json
+import requests
+import argparse
+import sys
+import urllib3
+
+
+urllib3.disable_warnings()
+
+
+def request(apiUrlSuffix: str):
+    """Perform a GET request to the REST API
+    """
+    headers = {
+        'Accept': 'application/json'
+    }
+    req = requests.get(f"{API_URL}{apiUrlSuffix}",
+                       headers=headers, auth=(USERNAME, PASSWORD), verify=SSL_VERIFY)
+    if DEBUG:
+        print(f"------Debug output-------\n{req.text}")
+    if req.status_code != 200:
+        raise Exception(req.text)
+    return json.loads(req.text)
+
+
+def output_cpu():
+    print("<<<infoblox_bloxone_cpu:sep(124)>>>")
+    for entry in METRICS:
+        if entry.get("name") == "onprem_host_cpu_percentage_combined":
+            e = entry.get("metrics")[0].get("value")
+            print(e)
+
+
+def output_mem():
+    print("<<<infoblox_bloxone_memory:sep(124)>>>")
+    total = 0
+    used = 0
+    for entry in METRICS:
+        if entry.get("name") == "onprem_host_memory_usage_total":
+            total = f"{int((float(entry.get("metrics")[0].get("value"))))}"
+        if entry.get("name") == "onprem_host_memory_usage_used":
+            used = f"{int((float(entry.get("metrics")[0].get("value"))))}"
+    print(f"{total}|{used}")
+
+
+def get_services():
+    """
+    Get status of services from Infoblox appliance
+    """
+    services = request("/statuses")
+    print("<<<infoblox_bloxone_service:sep(124)>>>")
+    for service in services:
+        errors = ""
+        for message in service.get("message", []):
+            for error in message.get("errorMessages", []):
+                errors += f"Container: {message.get("containerName", "")}, Message: {error}, "
+        print(
+            f"{service['object']}|{service['state']}|{service['severity']}|{errors}")
+
+
+def main() -> None:
+    arg_parser = argparse.ArgumentParser()
+    arg_parser.add_argument(
+        '-i', '--ip', help="Ip address or hostname of appliance", required=True
+    )
+    arg_parser.add_argument(
+        '-u', '--username', help="Username", required=True
+    )
+    arg_parser.add_argument(
+        '-p', '--password', help="Password", required=True
+    )
+    arg_parser.add_argument(
+        '--secure', help="Disable SSL verify", action='store_true'
+    )
+    arg_parser.add_argument(
+        '-d', '--debug', help="Enable debugging which outputs the received json responses", action='store_true'
+    )
+    args = arg_parser.parse_args()
+
+    global USERNAME, PASSWORD, API_URL, DEBUG, SSL_VERIFY, METRICS
+    ip = args.ip
+    USERNAME = args.username
+    DEBUG = args.debug
+    PASSWORD = args.password
+    SSL_VERIFY = args.secure
+    API_URL = f"https://{ip}/api/hostmonitoring/v1"
+    METRICS = request("/metrics")
+    if not METRICS:
+        return
+    get_services()
+    output_mem()
+    output_cpu()
+
+
+if __name__ == "__main__":
+    sys.exit(main())
