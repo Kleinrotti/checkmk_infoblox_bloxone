@@ -1,4 +1,4 @@
-# CheckMK Special Agent for Infoblox (Bloxone) appliances
+# CheckMK Special Agent for Infoblox (Bloxone) appliances (WebAPI)
 
 ## Requirements
 
@@ -8,7 +8,7 @@
 ## How to use
 
 - Install the mkp package in Checkmk. [HowTo](https://docs.checkmk.com/latest/en/mkps.html)
-- Create a rule "Infoblox via WebAPI"
+- Create a rule "Infoblox (Bloxone) via WebAPI"
 - Do a service discovery
 
 ## What is monitored
