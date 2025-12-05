@@ -13,7 +13,7 @@
                               'infoblox_bloxone/server_side_calls/check_infoblox_bloxone.py'
                               ]},
     'name': 'infoblox_bloxone',
-    'title': u'Infoblox (BloxOne) via WebAPI',
+    'title': u'Infoblox (BloxOne) Special Agent',
     'version': '0.0.0',
     'version.min_required': '2.3.0p1',
     'version.packaged': '2.3.0p16'
